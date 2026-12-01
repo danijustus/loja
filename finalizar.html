@@ -59,6 +59,8 @@ fbq('init', '1060315336275430');
 fbq('track', 'PageView');
 </script>
 <!-- Fim Meta Pixel -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 
@@ -228,6 +230,9 @@ fbq('track', 'PageView');
     dados.append('obra', lista + ' | ' + pagamento + (retirada.checked ? ' | retirada no estúdio' : '') + ' | pedido ' + pedido);
     dados.append('valor', x.t.total);
     dados.append('pedido', pedido);
+    dados.append('fbp', (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1] || '');
+    dados.append('fbc', (document.cookie.match(/(?:^|; )_fbc=([^;]+)/) || [])[1] || '');
+    dados.append('ua', navigator.userAgent);
 
     var btn = document.getElementById('enviar');
     btn.disabled = true; btn.textContent = 'Enviando...';
