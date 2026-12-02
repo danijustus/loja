@@ -112,6 +112,38 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharGaveta(); });
 
+  /* carrinho vindo da loja do Instagram/Facebook: /finalizar?products=id:qtd,id:qtd (ids do catalogo.csv) */
+  var JANELAS_META = {
+    'janela-roda-mundo': ['Roda Mundo', 'nikonos'], 'janela-arpoador': ['Arpoador', 'arpoador'],
+    'janela-parque-dois-irmaos': ['Parque Dois Irmãos', 'pqdoisirmaos'], 'janela-jardim-botanico': ['Jardim Botânico', 'jbeleme'],
+    'janela-onda': ['Onda', 'onda'], 'janela-antes-da-chuva': ['Antes da Chuva', 'arpoador1'],
+    'janela-surfistas-no-arpoador': ['Surfistas no Arpoador', 'surfistas'],
+    'janela-o-dois-irmaos-la-da-vista-chinesa': ['O Dois Irmãos lá da Vista Chinesa', 'vista'],
+    'janela-jardim-botanico-ii': ['Jardim Botânico II', 'floresta'], 'janela-sem-titulo': ['Sem título', 'colorida']
+  };
+  function itemDaMeta(id) {
+    if (CATALOGO.hasOwnProperty(id)) { var o = CATALOGO[id]; return { id: id, nome: o.nome, serie: o.serie, valor: o.valor, pecas: o.pecas, img: o.img, link: o.link }; }
+    if (JANELAS_META.hasOwnProperty(id)) { var j = JANELAS_META[id]; return { id: 'janela:' + j[0], nome: j[0], serie: JANELA.serie, valor: JANELA.valor, pecas: 1, img: '/pages/janelas-' + j[1] + '.jpg', link: JANELA.link }; }
+    return null;
+  }
+  function carrinhoDaMeta() {
+    if (!/\/finalizar(\.html)?\/?$/.test(location.pathname)) return;
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var lista = q.get('products');
+    if (!lista) return;
+    try { if (sessionStorage.getItem('dj_meta') === location.search) return; sessionStorage.setItem('dj_meta', location.search); } catch (e) {}
+    var c = [];
+    lista.split(',').forEach(function (par) {
+      var k = par.lastIndexOf(':'), id = (k < 0 ? par : par.slice(0, k)).trim(), n = k < 0 ? 1 : parseInt(par.slice(k + 1), 10);
+      var item = itemDaMeta(id);
+      if (!item || !(n >= 1)) return;
+      var igual = c.filter(function (i) { return i.id === item.id; })[0];
+      if (igual) igual.qtd += n; else { item.qtd = Math.min(n, 20); c.push(item); }
+    });
+    if (c.length) gravar(c);
+  }
+  carrinhoDaMeta();
+
   window.Loja = { ler: ler, gravar: gravar, totais: totais, brl: brl, linhaItem: linhaItem, mudar: mudar, WHATS: WHATS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atualizarContador); else atualizarContador();
 })();
