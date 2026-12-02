@@ -144,6 +144,7 @@ fbq('track', 'PageView');
 <script>
 (function () {
   var PLANILHA = 'https://script.google.com/macros/s/AKfycbwVMkxAPdDLWIR8yIAjF7bXVyx177gVL4NK6sFcbljflLOGwxq_wfMjYPsoJZ18zcMwXw/exec';
+  var MP_ATIVO = false; /* vira true quando o MP_TOKEN estiver no script da planilha */
   var PIX_CHAVE = '15277369000113', PIX_NOME = 'DANI JUSTUS', PIX_CIDADE = 'RIO DE JANEIRO';
   var L = window.Loja, form = document.getElementById('fim'), erro = document.getElementById('erro');
   var retirada = form.elements.retirada;
@@ -172,6 +173,18 @@ fbq('track', 'PageView');
     desenharResumo();
   });
   desenharResumo();
+  (function voltaDoMercadoPago() {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var ref = q.get('external_reference'), st = q.get('status') || q.get('collection_status');
+    if (!ref || !/^DJ[0-9A-Z]{6,12}$/.test(ref) || !st) return;
+    var el = document.getElementById('pronto'), ok = st === 'approved', espera = st === 'pending' || st === 'in_process';
+    if (!ok && !espera) { erro.textContent = 'O pagamento não foi concluído. Você pode tentar de novo.'; return; }
+    el.innerHTML = '<h1>' + (ok ? 'Pagamento confirmado!' : 'Pedido recebido!') + '</h1><p>Número do pedido: <strong>' + ref + '</strong></p>' +
+      '<div class="caixa"><p style="margin:0">' + (ok ? 'Recebi o seu pagamento. Vou confirmar por e-mail e avisar quando a obra for enviada.' :
+      'Assim que o Mercado Pago confirmar o pagamento, eu aviso por e-mail.') + '</p></div>';
+    form.style.display = 'none'; document.getElementById('vazio').style.display = 'none'; el.style.display = 'block';
+    L.gravar([]);
+  })();
   try {
     var cupom = new URLSearchParams(location.search).get('coupon');
     if (cupom) erro.textContent = 'O cupom informado não vale para esta compra.';
@@ -247,11 +260,30 @@ fbq('track', 'PageView');
     }
 
     var feito = false;
-    function seguir() {
-      if (feito) return; feito = true;
+    function comoAntes() {
       var umSo = x.c.length === 1 && x.c[0].qtd === 1 && x.c[0].link && !retirada.checked;
       if (pagamento === 'Cartão' && umSo) { window.location.href = x.c[0].link; return; }
       mostrarPronto(pedido, pagamento, x, lista);
+    }
+    /* cobrança pelo Mercado Pago; se não responder em 8 segundos, segue como antes */
+    function seguir() {
+      if (feito) return; feito = true;
+      if (!MP_ATIVO) { comoAntes(); return; }
+      var decidido = false;
+      function plano(link) {
+        if (decidido) return; decidido = true;
+        if (link) { try { sessionStorage.setItem('dj_pedido', pedido); } catch (e) {} window.location.href = link; }
+        else comoAntes();
+      }
+      var q = new URLSearchParams({
+        acao: 'pagar', pedido: pedido, pagamento: pagamento, retirada: retirada.checked ? 'sim' : 'não',
+        itens: JSON.stringify(x.c.map(function (i) { return { id: i.id, qtd: i.qtd }; })),
+        email: form.elements.email.value.trim(), nome: form.elements.nome.value.trim()
+      });
+      fetch(PLANILHA + '?' + q.toString()).then(function (r) { return r.json(); })
+        .then(function (d) { plano(d && /^https:\/\/[a-z.]*mercadopago\.com(\.br)?\//.test(d.link || '') ? d.link : ''); })
+        .catch(function () { plano(''); });
+      setTimeout(function () { plano(''); }, 8000);
     }
     fetch(PLANILHA, { method: 'POST', mode: 'no-cors', body: dados }).then(seguir, seguir);
     setTimeout(seguir, 2500);
