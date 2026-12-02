@@ -172,6 +172,10 @@ fbq('track', 'PageView');
     desenharResumo();
   });
   desenharResumo();
+  try {
+    var cupom = new URLSearchParams(location.search).get('coupon');
+    if (cupom) erro.textContent = 'O cupom informado não vale para esta compra.';
+  } catch (e) {}
 
   var cep = form.elements.cep;
   cep.addEventListener('blur', function () {
