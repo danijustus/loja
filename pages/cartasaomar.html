@@ -29,6 +29,10 @@
   .vistas-nav { display: flex; gap: 18px; justify-content: center; margin: 12px 0 0; }
   .vistas-nav button { font-family: inherit; font-size: 15px; color: #5A4A52; background: none; border: 0; padding: 4px 0; cursor: pointer; border-bottom: 1px solid transparent; }
   .vistas-nav button[aria-pressed="true"] { color: #42283A; border-bottom-color: #42283A; }
+  .vistas-nav.pontos { gap: 4px; margin-top: 10px; }
+  .vistas-nav.pontos button { width: 22px; height: 22px; padding: 0; border: 0; display: flex; align-items: center; justify-content: center; }
+  .vistas-nav.pontos button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #CDBFC6; transition: background .2s; }
+  .vistas-nav.pontos button[aria-pressed="true"]::before { background: #42283A; }
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -128,7 +132,7 @@ fbq('track', 'ViewContent', {content_name: 'Cartas ao Mar', content_category: 'F
       <div id="triptico" style="grid-column:1 / -1; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px 40px; align-items:center;">
         <div class="vistas">
           <button type="button" class="vistas-foto" aria-label="Ver o tríptico de outro ângulo"><img loading="lazy" src="cartasaomar-trio-estudio1.jpg" data-vistas="cartasaomar-trio-estudio1.jpg|cartasaomar-trio-estudio2.jpg" data-alts="As três caixas em acrílico vermelho, violeta e amarelo, uma atrás da outra sobre um pedestal branco|As três caixas uma atrás da outra sobre um pedestal branco, vistas de outro ângulo" alt="As três caixas em acrílico vermelho, violeta e amarelo, uma atrás da outra sobre um pedestal branco"></button>
-          <div class="vistas-nav"><button type="button" data-vista="0" aria-pressed="true">Uma vista</button><button type="button" data-vista="1" aria-pressed="false">Outra vista</button></div>
+          <div class="vistas-nav pontos"><button type="button" data-vista="0" aria-pressed="true" aria-label="Primeira foto"></button><button type="button" data-vista="1" aria-pressed="false" aria-label="Segunda foto"></button></div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-start;">
           <h3 style="font-family:'Playfair Display',serif; font-weight:600; font-size:26px; color:#42283A; margin:0 0 4px;">Tríptico</h3>
