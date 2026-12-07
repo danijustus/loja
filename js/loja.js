@@ -24,12 +24,16 @@
   }
   function abs(src) { var a = document.createElement('a'); a.href = src; return a.pathname; }
 
-  function adicionar(item) {
+  function adicionar(item, direto) {
     var c = ler();
     var achado = c.filter(function (i) { return i.id === item.id; })[0];
+    /* compra direta: se a obra já está no carrinho, não soma outra e não repete o evento */
+    if (direto && achado) { window.location.href = '/finalizar'; return; }
     if (achado) achado.qtd += 1; else { item.qtd = 1; c.push(item); }
     gravar(c);
     if (window.fbq) fbq('track', 'AddToCart', { content_name: item.nome, content_category: 'Fine Art', currency: 'BRL', value: item.valor });
+    /* compra direta: vai para a finalização sem abrir a gaveta (pausa curta para o evento sair) */
+    if (direto) { setTimeout(function () { window.location.href = '/finalizar'; }, 350); return; }
     abrirGaveta();
   }
   function mudar(id, delta) {
@@ -91,7 +95,7 @@
       var k = b.getAttribute('data-comprar');
       if (CATALOGO[k]) {
         var o = CATALOGO[k];
-        adicionar({ id: k, nome: o.nome, serie: o.serie, valor: o.valor, pecas: o.pecas, img: o.img, link: o.link });
+        adicionar({ id: k, nome: o.nome, serie: o.serie, valor: o.valor, pecas: o.pecas, img: o.img, link: o.link }, b.hasAttribute('data-direto'));
       } else {
         var obra = b.closest('.obra'), im = obra && obra.querySelector('img');
         var src = im ? abs(im.getAttribute('data-frente') || im.getAttribute('src')) : '/pages/janelas-dupla-mesa.jpg';
